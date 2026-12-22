@@ -21,7 +21,7 @@ export async function generateCustomDistractions(problem) {
       provider: 'Built-in',
       pack: {
         ...DEFAULT_CUSTOM_PACK,
-        summary: `Using built-in Hinglish pack (set GEMINI_API_KEY in Vercel for live AI).`
+        summary: 'Using built-in Hinglish pack.'
       }
     };
   }

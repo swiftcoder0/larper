@@ -1,4 +1,4 @@
-# REEL ROPE
+# FOCUS ROPE
 
 An infinite-sky tightrope balancing game turning everyday digital distraction (**Reels, GF calls, Deadlines, Burnout**) into a tense **30-second sprint-vs-balance** challenge—playable with **keyboard buttons (`A`/`D`/`W`) AND live webcam Hand/Finger tracking**!
 
@@ -11,10 +11,9 @@ An infinite-sky tightrope balancing game turning everyday digital distraction (*
   - **Webcam Hand / Finger Tracking (`@mediapipe/tasks-vision`):** Runs 100% locally in your browser (zero video uploaded). Supports **2-hand invisible bamboo pole** AND **1-hand / single index finger** tilt + quick outward flick to decline calls!
 - **Stereo Meme Voice System (`public/voices/`)**
   - Drop custom `.mp3` clips into `public/voices/` (see `public/voices/README.txt`). Built-in stereo Web Audio SFX + Hinglish Speech fallback work out of the box.
-- **AI API Integration (`/api/distractions` & `/api/coach`)**
+- **AI Customization (`/api/distractions`)**
   - Type any real-life problem on the start screen to customize Day 1 & Day 2 Hinglish distractions.
-  - End-of-run AI coach reads your balance, sprint ratio, declines, breaths, and falls to deliver a punchy debrief + practical habit.
-  - Works seamlessly with **Gemini**, **Groq**, or **OpenAI** via server-side env vars (with zero key exposure and built-in offline fallback!).
+  - Supports **Gemini**, **Groq**, or **OpenAI** via server-side env vars (with built-in offline fallback).
 
 ## Run Locally
 ```bash

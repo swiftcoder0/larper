@@ -3,7 +3,7 @@ import { GameAudio } from './game/audio.js';
 import { HandTracker } from './game/handTracker.js';
 import { GameEngine } from './game/engine.js';
 import { GameRenderer } from './game/renderer.js';
-import { generateCustomDistractions, fetchRunCoach } from './game/aiClient.js';
+import { generateCustomDistractions } from './game/aiClient.js';
 
 // ---------- DOM Elements ----------
 const canvas = document.getElementById('game-canvas');
@@ -67,9 +67,6 @@ const statDist = document.getElementById('stat-dist');
 const statTime = document.getElementById('stat-time');
 const statSprint = document.getElementById('stat-sprint');
 const statDeclined = document.getElementById('stat-declined');
-const coachSource = document.getElementById('coach-source');
-const coachMessage = document.getElementById('coach-message');
-const coachTip = document.getElementById('coach-tip');
 const btnRetry = document.getElementById('btn-retry');
 const btnNextLevel = document.getElementById('btn-next-level');
 const btnHome = document.getElementById('btn-home');
@@ -239,18 +236,6 @@ async function showResult(t) {
 
   btnNextLevel.classList.toggle('hidden', !(isWin && t.level === 1));
   btnRetry.textContent = isWin ? `REPLAY DAY ${t.level}` : `RETRY DAY ${t.level}`;
-
-  // Fetch AI coach debrief
-  coachSource.textContent = 'Analyzing...';
-  coachSource.classList.remove('live');
-  coachMessage.textContent = 'Reading your balance & W-sprint pattern...';
-  coachTip.textContent = '';
-
-  const coach = await fetchRunCoach({ ...t, problem: currentProblem });
-  coachSource.textContent = coach.source === 'ai' ? `AI Live (${coach.provider})` : 'Built-in Coach';
-  if (coach.source === 'ai') coachSource.classList.add('live');
-  coachMessage.textContent = coach.message;
-  coachTip.textContent = coach.tip || '';
 }
 
 // ---------- Events ----------
@@ -266,7 +251,7 @@ btnGenerateAI.addEventListener('click', async () => {
   const res = await generateCustomDistractions(txt);
   engine.setCustomPack(res.pack);
 
-  aiStatusPill.textContent = res.source === 'ai' ? `AI Live (${res.provider})` : 'Built-in Pack';
+  aiStatusPill.textContent = res.source === 'ai' ? 'Custom AI Ready' : 'Built-in Pack';
   aiStatusPill.classList.toggle('live', res.source === 'ai');
   aiPackPreview.classList.remove('hidden');
   aiPackPreview.textContent = `${res.pack.summary}  •  Left: "${res.pack.day1Reels[0]}" | Call: "${res.pack.day2Calls[0]?.caller}"`;
