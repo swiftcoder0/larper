@@ -1,3 +1,6 @@
+import { stat } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 
 /**
@@ -40,7 +43,10 @@ function localApiPlugin(mode) {
 
         const modPath = route === '/api/distractions' ? './api/distractions.js' : './api/coach.js';
         try {
-          const mod = await import(`${modPath}?t=${Date.now()}`);
+          const file = resolve(server.config.root, modPath);
+          const url = pathToFileURL(file);
+          url.searchParams.set("v", String((await stat(file)).mtimeMs));
+          const mod = await import(url.href);
           const mockReq = { method: 'POST', body, headers: req.headers };
           const mockRes = {
             statusCode: 200,

@@ -6,18 +6,19 @@
  */
 
 async function callAIJson(systemPrompt, userPrompt) {
-  const geminiKey = process.env.GEMINI_API_KEY;
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
   const groqKey = process.env.GROQ_API_KEY;
   const openaiKey = process.env.OPENAI_API_KEY;
 
   if (geminiKey) {
-    const models = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
+    const models = ['gemini-2.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
     let lastErr = null;
     for (const model of models) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       const r = await fetch(url, {
+        signal: AbortSignal.timeout(9000),
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
         body: JSON.stringify({
           contents: [{ parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
           generationConfig: {
@@ -26,16 +27,24 @@ async function callAIJson(systemPrompt, userPrompt) {
             responseMimeType: 'application/json'
           }
         })
+      }).catch((err) => {
+        lastErr = err;
+        return null;
       });
-      if (r.status === 404) {
-        lastErr = new Error(`Gemini ${model} HTTP 404`);
+      if (!r) continue;
+      if (r.status === 404 || r.status === 429 || r.status >= 500) {
+        lastErr = new Error(`Gemini ${model} HTTP ${r.status}`);
         continue;
       }
       if (!r.ok) throw new Error(`Gemini ${model} HTTP ${r.status}`);
       const data = await r.json();
       const parts = data?.candidates?.[0]?.content?.parts || [];
       const txt = parts.filter((p) => !p.thought && p.text).map((p) => p.text).join('') || parts[0]?.text || '';
-      return { provider: 'Gemini', json: JSON.parse(txt) };
+      try {
+        return { provider: 'Gemini', json: JSON.parse(txt) };
+      } catch {
+        lastErr = new Error('Invalid Gemini response');
+      }
     }
     if (lastErr) throw lastErr;
   }
