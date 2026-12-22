@@ -1,6 +1,0 @@
-.git/
-README.md
-test.cjs
-package.cjs
-.env*
-.vercel/

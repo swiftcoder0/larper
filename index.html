@@ -1,101 +1,232 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
-    />
-    <meta name="theme-color" content="#07151c" />
-    <title>5% LEFT — Last ride home</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>REEL ROPE — Balance Your Day</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffcc3e' d='M15 1 3 15h7l-1 8 12-14h-7z'/%3E%3C/svg%3E"
+      href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <main id="app">
-      <div id="poster"></div>
-      <canvas
-        id="world"
-        width="1672"
-        height="941"
-        aria-label="Ayush’s journey from Hyderabad railway station to his hostel"
-      ></canvas>
-      <div id="shade"></div>
-      <div id="home">
-        <div id="intro">
-          <div class="loc mono"><i data-i="pin"></i> Hyderabad, India <em></em> 10:45 PM</div>
-          <h1 aria-label="5% Left"><span>5%</span> LEFT</h1>
-          <div class="tagline">
-            One dying phone. ₹100 in cash.<br />Get Ayush to his hostel before midnight.
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Subtle screen vignette & danger edge glow -->
+      <div id="danger-glow" aria-hidden="true"></div>
+
+      <!-- Minimal HUD matching the sunset tightrope aesthetic -->
+      <header id="hud" class="hidden">
+        <div class="hud-left">
+          <div class="meter-row" title="Calm / Deep Breath energy (Hold Space or Right-Click)">
+            <span class="meter-label">CALM</span>
+            <div class="meter-track skewed">
+              <div id="calm-fill" class="meter-fill calm"></div>
+            </div>
           </div>
-          <div class="selector" aria-label="Starting battery">
-            <span class="mono">Battery</span>
-            <div id="batteryChoices"></div>
+          <div class="meter-row compact" title="Distance to Finish (Reach 100% before 30s!)">
+            <span class="meter-label">GOAL</span>
+            <div class="meter-track skewed thin">
+              <div id="dist-fill" class="meter-fill dist"></div>
+            </div>
+            <span id="dist-text" class="mini-stat">0%</span>
           </div>
-          <div class="buttons">
-            <button class="gold" data-do="start">Start run <i data-i="arrow"></i></button
-            ><button class="ghost" data-do="daily"><i data-i="calendar"></i>Daily run</button>
+          <div id="status-chips" class="status-chips"></div>
+        </div>
+
+        <div class="hud-center">
+          <div id="sprint-prompt" class="sprint-prompt hidden">HOLD <b>W</b> TO RUN FAST!</div>
+          <div id="push-hint" class="push-hint hidden"></div>
+        </div>
+
+        <div class="hud-right">
+          <div class="day-badge">
+            <span id="day-label">DAY 1</span>
+            <span id="level-tag" class="level-tag">REEL DEKHEGA?</span>
+          </div>
+          <div id="timer-box" class="timer-box">30.0s</div>
+          <div class="hud-controls">
+            <button id="btn-hud-cam" class="chip-btn" title="Toggle Hand/Finger Camera Mode">CAM OFF</button>
+            <button id="btn-hud-mute" class="chip-btn" title="Toggle Sound & Voices">SFX ON</button>
+            <button id="btn-hud-retry" class="chip-btn icon-only" title="Restart Level (R)">↻</button>
           </div>
         </div>
-        <div class="homebase">
-          <button data-do="help"><i data-i="help"></i> How to play</button
-          ><button data-do="stats"><i data-i="trophy"></i> Best runs</button>
+      </header>
+
+      <!-- Live interactive distraction action buttons (floating on screen for quick click / E) -->
+      <div id="active-call-layer" class="hidden"></div>
+
+      <!-- Bottom curved BALANCE arc meter -->
+      <div id="balance-hud" class="hidden">
+        <div class="balance-side left-side">
+          <span id="left-danger-label">REELS</span>
+          <kbd>A</kbd>
+        </div>
+        <div class="arc-wrap">
+          <svg viewBox="0 0 520 86" class="balance-arc-svg" aria-label="Balance Gauge">
+            <defs>
+              <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ff3b7f" />
+                <stop offset="22%" stop-color="#ff8c42" />
+                <stop offset="40%" stop-color="#7ef29a" />
+                <stop offset="60%" stop-color="#7ef29a" />
+                <stop offset="78%" stop-color="#ff8c42" />
+                <stop offset="100%" stop-color="#ff4747" />
+              </linearGradient>
+            </defs>
+            <!-- Track outline -->
+            <path
+              d="M 28 68 Q 260 -12 492 68"
+              fill="none"
+              stroke="rgba(18, 12, 34, 0.72)"
+              stroke-width="24"
+              stroke-linecap="round"
+            />
+            <!-- Inner colored arc -->
+            <path
+              id="balance-arc-track"
+              d="M 28 68 Q 260 -12 492 68"
+              fill="none"
+              stroke="url(#arcGrad)"
+              stroke-width="14"
+              stroke-linecap="round"
+              opacity="0.92"
+            />
+            <!-- Center sweet-spot ticks -->
+            <line x1="210" y1="22" x2="210" y2="39" stroke="rgba(255,255,255,0.85)" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="310" y1="22" x2="310" y2="39" stroke="rgba(255,255,255,0.85)" stroke-width="2.5" stroke-linecap="round" />
+            <!-- Sliding indicator marker -->
+            <g id="balance-marker" transform="translate(260, 28)">
+              <rect x="-5" y="-17" width="10" height="34" rx="4" fill="#fff7d6" stroke="#1b122c" stroke-width="2.5" />
+            </g>
+          </svg>
+          <div class="balance-caption">BALANCE</div>
+        </div>
+        <div class="balance-side right-side">
+          <kbd>D</kbd>
+          <span id="right-danger-label">DEADLINE</span>
         </div>
       </div>
-      <div id="hud" hidden>
-        <div id="topLeft">
-          <div id="place" class="mono"></div>
-          <div id="task"></div>
-          <div id="steps"></div>
-        </div>
-        <div id="meters">
-          <span><i data-i="clock"></i><b id="clock"></b></span><span id="cash"></span
-          ><span id="power"><i id="batteryIcon"></i><b id="charge"></b></span>
-        </div>
-        <div id="dots"></div>
-        <div id="quick"></div>
-        <div id="alerts"></div>
-        <div id="bottom">
-          <div id="pad"></div>
-          <div id="guidance"></div>
-          <div id="actions">
-            <button id="lane" data-do="lane" hidden>
-              <kbd>Space</kbd> Cross lane <i data-i="up"></i></button
-            ><button id="interact" data-do="interact"><kbd>E</kbd> Interact</button
-            ><button id="openPhone" data-do="phone"><i data-i="phone"></i> Phone <kbd>Tab</kbd></button>
+
+      <!-- Mini on-screen touch/click balance buttons + sprint for accessibility & quick play -->
+      <div id="quick-buttons" class="hidden">
+        <button id="btn-left" class="pad-btn" aria-label="Lean Left (A)">← A</button>
+        <button id="btn-sprint" class="pad-btn sprint" aria-label="Hold to Sprint (W)">HOLD W RUN</button>
+        <button id="btn-breath" class="pad-btn breath" aria-label="Deep Breath (Space)">SPACE BREATH</button>
+        <button id="btn-decline" class="pad-btn decline" aria-label="Decline / Swat (E)">E DECLINE</button>
+        <button id="btn-right" class="pad-btn" aria-label="Lean Right (D)">D →</button>
+      </div>
+
+      <!-- Live webcam PiP box (hand & finger tracking skeleton + bamboo pole overlay) -->
+      <aside id="cam-pip" class="hidden">
+        <div class="cam-header">
+          <span id="cam-mode-badge">NO HANDS</span>
+          <div class="cam-actions">
+            <button id="btn-cam-invert" class="tiny-btn" title="Flip hand tilt direction">⇄</button>
+            <button id="btn-cam-calibrate" class="tiny-btn" title="Recalibrate neutral pose">◎</button>
+            <button id="btn-cam-close" class="tiny-btn" title="Turn off camera">×</button>
           </div>
         </div>
-      </div>
-      <div id="tools">
-        <button data-do="sound" id="sound" aria-label="Turn on sound"></button
-        ><button data-do="fullscreen" id="expand" aria-label="Fullscreen"><i data-i="expand"></i></button
-        ><button id="pause" data-do="pause" aria-label="Pause" hidden><i data-i="pause"></i></button>
-      </div>
-      <div id="phoneLayer" hidden>
-        <button data-do="lock" class="backdrop" aria-label="Lock phone"></button>
-        <section id="mobile" aria-label="Ayush’s phone">
-          <div class="status">
-            <span id="ptime"></span><b></b>
-            <div><i data-i="signal"></i><span id="ppower"></span></div>
+        <div class="cam-viewport">
+          <video id="cam-video" autoplay playsinline muted></video>
+          <canvas id="cam-overlay" width="240" height="150"></canvas>
+        </div>
+        <div id="cam-hint" class="cam-hint">Show 1 finger or 2 hands!</div>
+      </aside>
+
+      <!-- Title / Start Overlay -->
+      <section id="screen-start" class="overlay">
+        <div class="card hero-card">
+          <div class="hero-kicker">30-SECOND SKY TIGHTROPE • 2 LEVELS</div>
+          <h1 class="game-title">REEL ROPE</h1>
+          <p class="hero-sub">
+            The rope <strong>never stays balanced</strong>. Hold <kbd>W</kbd> to beat the <strong>30s timer</strong>—and fight Reels, GF Calls & Deadlines with <strong>Buttons OR your Hand / Finger Camera!</strong>
+          </p>
+
+          <div class="level-picker">
+            <button id="pick-day1" class="level-card selected" data-level="1">
+              <span class="lvl-pill">DAY 1</span>
+              <strong>REEL DEKHEGA?</strong>
+              <small>New reels spawn non-stop until 100%. Balance with A/D or Hand + hold W!</small>
+            </button>
+            <button id="pick-day2" class="level-card" data-level="2">
+              <span class="lvl-pill alt">DAY 2</span>
+              <strong>AA JAO… CALLING!</strong>
+              <small>Reels + GF calling + Deadline alarms + Coffee crash. Hit E / click / flick to decline!</small>
+            </button>
           </div>
-          <div id="screen"></div>
-          <div id="pnav">
-            <button data-do="pback" aria-label="Back"><i data-i="back"></i></button
-            ><button data-do="phome" aria-label="Home"><i data-i="home"></i></button
-            ><button data-do="lock" aria-label="Lock"><i data-i="lock"></i> Lock</button>
+
+          <div class="ai-problem-box">
+            <div class="ai-row-head">
+              <label for="problem-input">Optional: Turn <em style="padding-right:3px;">your</em> real problem into custom distractions (AI)</label>
+              <span id="ai-status-pill" class="ai-pill">AI Ready</span>
+            </div>
+            <div class="ai-input-row">
+              <input
+                id="problem-input"
+                type="text"
+                maxlength="120"
+                placeholder="e.g. I scroll Reels at 2 AM while ignoring my exam & GF calls..."
+              />
+              <button id="btn-generate-ai" class="secondary-btn">Customize</button>
+            </div>
+            <div id="ai-pack-preview" class="ai-preview hidden"></div>
           </div>
-        </section>
-      </div>
-      <div id="veil" hidden>
-        <section id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></section>
-      </div>
-      <div id="snack" role="status" aria-live="polite" hidden></div>
-      <div id="rotate"><i data-i="rotate"></i>Turn your phone sideways to play</div>
-    </main>
-    <script src="engine.js"></script>
-    <script src="game.js"></script>
+
+          <div class="mode-row">
+            <button id="btn-start-buttons" class="primary-btn">
+              PLAY (A / D / W)
+            </button>
+            <button id="btn-start-camera" class="camera-btn">
+              ENABLE HAND CAMERA + PLAY
+            </button>
+          </div>
+
+          <div class="controls-strip">
+            <span><kbd>A</kbd><kbd>D</kbd> or <b>Hand/Finger</b> Balance</span>
+            <span><kbd>W</kbd> Sprint (harder wobble!)</span>
+            <span><kbd>E</kbd> / Click / Flick Decline</span>
+            <span><kbd>Space</kbd> Deep Breath</span>
+          </div>
+          <p class="privacy-note">Camera runs 100% locally in your browser — zero video is uploaded.</p>
+        </div>
+      </section>
+
+      <!-- Result / Level Complete / Fall Overlay -->
+      <section id="screen-result" class="overlay hidden">
+        <div class="card result-card">
+          <div id="result-badge" class="result-badge fail">FELL OFF!</div>
+          <h2 id="result-title">REEL NE KHEENCH LIYA!</h2>
+          <p id="result-sub" class="result-sub">You hit 42% in 11.4s</p>
+
+          <div class="stats-grid">
+            <div class="stat-tile"><span>DISTANCE</span><strong id="stat-dist">0%</strong></div>
+            <div class="stat-tile"><span>TIME</span><strong id="stat-time">0.0s</strong></div>
+            <div class="stat-tile"><span>SPRINT (W)</span><strong id="stat-sprint">0%</strong></div>
+            <div class="stat-tile"><span>DECLINED</span><strong id="stat-declined">0</strong></div>
+          </div>
+
+          <div id="coach-box" class="coach-box">
+            <div class="coach-head">
+              <strong>AI REAL-LIFE COACH</strong>
+              <span id="coach-source" class="ai-pill">Analyzing...</span>
+            </div>
+            <p id="coach-message">Reading your balance pattern...</p>
+            <p id="coach-tip" class="coach-tip"></p>
+          </div>
+
+          <div class="mode-row">
+            <button id="btn-retry" class="primary-btn">RETRY LEVEL</button>
+            <button id="btn-next-level" class="camera-btn hidden">PLAY DAY 2 →</button>
+            <button id="btn-home" class="secondary-btn">MENU</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>

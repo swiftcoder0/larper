@@ -1,0 +1,16 @@
+{
+  "name": "reel-rope",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Infinite sky tightrope balance game with webcam hand tracking, Hinglish meme distractions, and AI coaching.",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "vite": "^8.4.5"
+  }
+}
