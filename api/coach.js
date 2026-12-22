@@ -10,23 +10,33 @@ async function callAIJson(systemPrompt, userPrompt) {
   const openaiKey = process.env.OPENAI_API_KEY;
 
   if (geminiKey) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`;
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
-        generationConfig: {
-          temperature: 0.85,
-          maxOutputTokens: 350,
-          responseMimeType: 'application/json'
-        }
-      })
-    });
-    if (!r.ok) throw new Error(`Gemini HTTP ${r.status}`);
-    const data = await r.json();
-    const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    return { provider: 'Gemini', json: JSON.parse(txt) };
+    const models = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
+    let lastErr = null;
+    for (const model of models) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
+          generationConfig: {
+            temperature: 0.85,
+            maxOutputTokens: 800,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+      if (r.status === 404) {
+        lastErr = new Error(`Gemini ${model} HTTP 404`);
+        continue;
+      }
+      if (!r.ok) throw new Error(`Gemini ${model} HTTP ${r.status}`);
+      const data = await r.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const txt = parts.filter((p) => !p.thought && p.text).map((p) => p.text).join('') || parts[0]?.text || '';
+      return { provider: 'Gemini', json: JSON.parse(txt) };
+    }
+    if (lastErr) throw lastErr;
   }
 
   if (groqKey) {
