@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
+    />
+    <meta name="theme-color" content="#07151c" />
+    <title>5% LEFT — Last ride home</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffcc3e' d='M15 1 3 15h7l-1 8 12-14h-7z'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="app">
+      <div id="poster"></div>
+      <canvas
+        id="world"
+        width="1672"
+        height="941"
+        aria-label="Ayush’s journey from Hyderabad railway station to his hostel"
+      ></canvas>
+      <div id="shade"></div>
+      <div id="home">
+        <div id="intro">
+          <div class="loc mono"><i data-i="pin"></i> Hyderabad, India <em></em> 10:45 PM</div>
+          <h1 aria-label="5% Left"><span>5%</span> LEFT</h1>
+          <div class="tagline">
+            One dying phone. ₹100 in cash.<br />Get Ayush to his hostel before midnight.
+          </div>
+          <div class="selector" aria-label="Starting battery">
+            <span class="mono">Battery</span>
+            <div id="batteryChoices"></div>
+          </div>
+          <div class="buttons">
+            <button class="gold" data-do="start">Start run <i data-i="arrow"></i></button
+            ><button class="ghost" data-do="daily"><i data-i="calendar"></i>Daily run</button>
+          </div>
+        </div>
+        <div class="homebase">
+          <button data-do="help"><i data-i="help"></i> How to play</button
+          ><button data-do="stats"><i data-i="trophy"></i> Best runs</button>
+        </div>
+      </div>
+      <div id="hud" hidden>
+        <div id="topLeft">
+          <div id="place" class="mono"></div>
+          <div id="task"></div>
+          <div id="steps"></div>
+        </div>
+        <div id="meters">
+          <span><i data-i="clock"></i><b id="clock"></b></span><span id="cash"></span
+          ><span id="power"><i id="batteryIcon"></i><b id="charge"></b></span>
+        </div>
+        <div id="dots"></div>
+        <div id="quick"></div>
+        <div id="alerts"></div>
+        <div id="bottom">
+          <div id="pad"></div>
+          <div id="guidance"></div>
+          <div id="actions">
+            <button id="lane" data-do="lane" hidden>
+              <kbd>Space</kbd> Cross lane <i data-i="up"></i></button
+            ><button id="interact" data-do="interact"><kbd>E</kbd> Interact</button
+            ><button id="openPhone" data-do="phone"><i data-i="phone"></i> Phone <kbd>Tab</kbd></button>
+          </div>
+        </div>
+      </div>
+      <div id="tools">
+        <button data-do="sound" id="sound" aria-label="Turn on sound"></button
+        ><button data-do="fullscreen" id="expand" aria-label="Fullscreen"><i data-i="expand"></i></button
+        ><button id="pause" data-do="pause" aria-label="Pause" hidden><i data-i="pause"></i></button>
+      </div>
+      <div id="phoneLayer" hidden>
+        <button data-do="lock" class="backdrop" aria-label="Lock phone"></button>
+        <section id="mobile" aria-label="Ayush’s phone">
+          <div class="status">
+            <span id="ptime"></span><b></b>
+            <div><i data-i="signal"></i><span id="ppower"></span></div>
+          </div>
+          <div id="screen"></div>
+          <div id="pnav">
+            <button data-do="pback" aria-label="Back"><i data-i="back"></i></button
+            ><button data-do="phome" aria-label="Home"><i data-i="home"></i></button
+            ><button data-do="lock" aria-label="Lock"><i data-i="lock"></i> Lock</button>
+          </div>
+        </section>
+      </div>
+      <div id="veil" hidden>
+        <section id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></section>
+      </div>
+      <div id="snack" role="status" aria-live="polite" hidden></div>
+      <div id="rotate"><i data-i="rotate"></i>Turn your phone sideways to play</div>
+    </main>
+    <script src="engine.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
