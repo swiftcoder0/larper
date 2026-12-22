@@ -115,16 +115,19 @@
         </div>
       </div>
 
-      <!-- Mini on-screen touch/click balance buttons + sprint for accessibility & quick play -->
+      <!-- Mini on-screen touch/click balance buttons + sprint (Phone Mode shows ONLY right-side RUN button) -->
       <div id="quick-buttons" class="hidden">
         <div class="pad-group pad-left">
-          <button id="btn-left" class="pad-btn" aria-label="Lean Left (A)">← A</button>
-          <button id="btn-sprint" class="pad-btn sprint" aria-label="Hold to Sprint (W)">HOLD W RUN</button>
+          <button id="btn-left" class="pad-btn desktop-only-pad" aria-label="Lean Left (A)">← A</button>
+          <button id="btn-sprint" class="pad-btn sprint" aria-label="Hold to Sprint (W)">
+            <span class="run-label-desktop">HOLD W RUN</span>
+            <span class="run-label-phone">HOLD<br />RUN</span>
+          </button>
         </div>
         <div class="pad-group pad-right">
-          <button id="btn-breath" class="pad-btn breath" aria-label="Deep Breath (Space)">BREATH</button>
-          <button id="btn-decline" class="pad-btn decline" aria-label="Decline / Swat (E)">DECLINE</button>
-          <button id="btn-right" class="pad-btn" aria-label="Lean Right (D)">D →</button>
+          <button id="btn-breath" class="pad-btn breath desktop-only-pad" aria-label="Deep Breath (Space)">BREATH</button>
+          <button id="btn-decline" class="pad-btn decline desktop-only-pad" aria-label="Decline / Swat (E)">DECLINE</button>
+          <button id="btn-right" class="pad-btn desktop-only-pad" aria-label="Lean Right (D)">D →</button>
         </div>
       </div>
 

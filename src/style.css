@@ -1019,6 +1019,83 @@ body,
   }
 }
 
+.run-label-phone {
+  display: none;
+}
+
+/* ---------- Clean Phone Mode (activated when clicking PHONE TILT + PLAY or TILT ON) ---------- */
+body.phone-mode .desktop-only-pad {
+  display: none !important;
+}
+
+body.phone-mode .balance-side {
+  display: none !important;
+}
+
+body.phone-mode #quick-buttons {
+  left: auto;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: none;
+  padding: 0;
+  justify-content: flex-end;
+}
+
+body.phone-mode .pad-right {
+  display: none;
+}
+
+body.phone-mode #btn-sprint {
+  width: 96px;
+  height: 96px;
+  min-width: 96px;
+  border-radius: 50%;
+  border: 4px solid var(--ink);
+  background: linear-gradient(180deg, #98ff9f, #42e66a);
+  color: var(--ink);
+  box-shadow: 0 6px 0 var(--ink), 0 0 24px rgba(110, 240, 156, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.05;
+  padding: 0;
+  touch-action: none;
+}
+
+body.phone-mode #btn-sprint.active {
+  transform: translateY(4px) scale(0.96);
+  box-shadow: 0 2px 0 var(--ink), 0 0 32px rgba(110, 240, 156, 0.85);
+}
+
+body.phone-mode .run-label-desktop {
+  display: none;
+}
+
+body.phone-mode .run-label-phone {
+  display: block;
+}
+
+body.phone-mode #balance-hud {
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+body.phone-mode .call-action-card.left {
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom)) !important;
+}
+
+body.phone-mode .call-action-card.right {
+  right: max(128px, calc(env(safe-area-inset-right) + 124px));
+  bottom: max(18px, env(safe-area-inset-bottom)) !important;
+}
+
+body.phone-mode #cam-pip {
+  right: max(126px, calc(env(safe-area-inset-right) + 122px));
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+
 /* ---------- Phone Landscape Mode ---------- */
 @media (orientation: landscape) and (max-height: 540px) {
   #hud {
@@ -1036,18 +1113,27 @@ body,
   .sprint-prompt { font-size: 11px; padding: 3px 10px; }
   .push-hint { font-size: 18px; }
 
-  #balance-hud { bottom: 58px; }
-  .arc-wrap { width: min(320px, 50vw); }
+  #balance-hud { bottom: 14px; }
+  .arc-wrap { width: min(300px, 46vw); }
   .balance-caption { margin-top: -22px; font-size: 10.5px; }
   .balance-side { display: none; }
 
-  #quick-buttons {
+  body:not(.phone-mode) #quick-buttons {
     left: 0;
     right: 0;
     bottom: max(8px, env(safe-area-inset-bottom));
     transform: none;
     justify-content: space-between;
     padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+  }
+  body:not(.phone-mode) #balance-hud {
+    bottom: 58px;
+  }
+  body.phone-mode #btn-sprint {
+    width: 82px;
+    height: 82px;
+    min-width: 82px;
+    font-size: 14px;
   }
   .pad-btn {
     padding: 11px 14px;
@@ -1059,10 +1145,12 @@ body,
     min-width: 114px;
   }
 
+  body:not(.phone-mode) .call-action-card {
+    bottom: 66px !important;
+  }
   .call-action-card {
     min-width: 162px;
     padding: 7px 9px;
-    bottom: 66px !important;
   }
   .call-action-card.left { left: max(12px, env(safe-area-inset-left)); }
   .call-action-card.right { right: max(12px, env(safe-area-inset-right)); }

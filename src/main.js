@@ -240,10 +240,16 @@ async function toggleCamera(forceOn = null) {
 async function toggleTilt(forceOn = null) {
   const wantOn = forceOn === null ? !phoneTilt.active : forceOn;
   if (wantOn) {
+    document.body.classList.add('phone-mode');
     btnHudTilt.textContent = 'TILT ...';
-    return phoneTilt.start();
+    const ok = await phoneTilt.start();
+    if (!ok) {
+      btnHudTilt.textContent = 'TILT OFF';
+    }
+    return ok;
   }
   phoneTilt.stop();
+  document.body.classList.remove('phone-mode');
   return false;
 }
 
@@ -304,11 +310,13 @@ btnGenerateAI.addEventListener('click', async () => {
 
 btnStartButtons.addEventListener('click', () => {
   audio.unlock();
+  document.body.classList.remove('phone-mode');
   startGame();
 });
 
 btnStartTilt.addEventListener('click', async () => {
   audio.unlock();
+  document.body.classList.add('phone-mode');
   await toggleTilt(true);
   startGame();
 });
@@ -468,19 +476,23 @@ function updateHud() {
   timerBox.textContent = `${engine.timeLeft.toFixed(1)}s`;
   timerBox.classList.toggle('urgent', engine.timeLeft < 8);
 
-  // Prompt to hold W if behind pace!
+  // Prompt to hold W (or right-side RUN button in Phone Mode) if behind pace!
   const expectedDist = (engine.time / engine.level.timeLimit) * 100;
   const behind = engine.distance < expectedDist - 4 && !engine.input.sprint;
+  sprintPrompt.innerHTML = document.body.classList.contains('phone-mode')
+    ? 'HOLD <b>RUN</b> BUTTON TO BEAT 30s!'
+    : 'HOLD <b>W</b> TO RUN FAST!';
   sprintPrompt.classList.toggle('hidden', !behind);
 
   // Clear directional push hint when leaning hard!
+  const isPhone = document.body.classList.contains('phone-mode') || phoneTilt.active;
   if (engine.balance < -0.34) {
-    pushHint.textContent = phoneTilt.active
+    pushHint.textContent = isPhone
       ? '← FALLING LEFT! ROTATE PHONE RIGHT →'
       : '← FALLING! HOLD D / HAND RIGHT →';
     pushHint.classList.remove('hidden');
   } else if (engine.balance > 0.34) {
-    pushHint.textContent = phoneTilt.active
+    pushHint.textContent = isPhone
       ? '← ROTATE PHONE LEFT • FALLING RIGHT! →'
       : '← HOLD A / HAND LEFT • FALLING! →';
     pushHint.classList.remove('hidden');
