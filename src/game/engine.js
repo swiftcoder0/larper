@@ -10,9 +10,10 @@ import { getLevelConfig } from './levels.js';
 const REEL_STYLES = ['reel_pink', 'reel_violet', 'reel_sunset'];
 
 export class GameEngine {
-  constructor(audio, handTracker, { onEvent, onEnd, onCallChange } = {}) {
+  constructor(audio, handTracker, { onEvent, onEnd, onCallChange, phoneTilt = null } = {}) {
     this.audio = audio;
     this.handTracker = handTracker;
+    this.phoneTilt = phoneTilt;
     this.onEvent = onEvent || (() => {});
     this.onEnd = onEnd || (() => {});
     this.onCallChange = onCallChange || (() => {});
@@ -604,16 +605,18 @@ export class GameEngine {
     const gustMult = (sprinting ? this.level.gustSprintMult : 1.0) * backlashMult * coffeeSteady * breathDamp;
     const totalExternal = driftForce + gravityForce + distractionPull * gustMult + coffeeJitter;
 
-    // Combined player control: Buttons/Keyboard (A/D) + Webcam Hand/Finger!
+    // Combined player control: Buttons/Keyboard (A/D) + Webcam Hand/Finger + Phone Tilt!
     const btnInput = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
     const handInput = this.handTracker?.active && this.handTracker?.hasHands ? this.handTracker.inputValue : 0;
+    const tiltInput = this.phoneTilt?.active && this.phoneTilt?.hasReading ? this.phoneTilt.inputValue : 0;
     if (this.handTracker?.active && this.handTracker?.hasHands) {
       this.stats.usedCamera = true;
     }
 
     const playerForce =
       btnInput * this.level.playerTorque +
-      handInput * this.level.handTorque;
+      handInput * this.level.handTorque +
+      tiltInput * (this.level.handTorque + 0.15);
 
     // Velocity & damping
     const accel = totalExternal + playerForce;

@@ -1,6 +1,7 @@
 import './style.css';
 import { GameAudio } from './game/audio.js';
 import { HandTracker } from './game/handTracker.js';
+import { PhoneTilt } from './game/phoneTilt.js';
 import { GameEngine } from './game/engine.js';
 import { GameRenderer } from './game/renderer.js';
 import { generateCustomDistractions } from './game/aiClient.js';
@@ -27,9 +28,13 @@ const leftDangerLabel = document.getElementById('left-danger-label');
 const rightDangerLabel = document.getElementById('right-danger-label');
 const balanceMarker = document.getElementById('balance-marker');
 
+const btnHudTilt = document.getElementById('btn-hud-tilt');
 const btnHudCam = document.getElementById('btn-hud-cam');
 const btnHudMute = document.getElementById('btn-hud-mute');
 const btnHudRetry = document.getElementById('btn-hud-retry');
+const tiltToast = document.getElementById('tilt-toast');
+const rotatePrompt = document.getElementById('rotate-prompt');
+const btnDismissRotate = document.getElementById('btn-dismiss-rotate');
 
 const btnLeft = document.getElementById('btn-left');
 const btnRight = document.getElementById('btn-right');
@@ -56,6 +61,7 @@ const btnGenerateAI = document.getElementById('btn-generate-ai');
 const aiStatusPill = document.getElementById('ai-status-pill');
 const aiPackPreview = document.getElementById('ai-pack-preview');
 const btnStartButtons = document.getElementById('btn-start-buttons');
+const btnStartTilt = document.getElementById('btn-start-tilt');
 const btnStartCamera = document.getElementById('btn-start-camera');
 
 // Result Overlay
@@ -94,7 +100,35 @@ const handTracker = new HandTracker(camVideo, camOverlay, {
   }
 });
 
+let toastTimer = null;
+function showToast(msg, ms = 2400) {
+  if (!tiltToast) return;
+  tiltToast.textContent = msg;
+  tiltToast.classList.remove('hidden');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => tiltToast.classList.add('hidden'), ms);
+}
+
+const phoneTilt = new PhoneTilt({
+  onStatus({ state, message }) {
+    if (state === 'active' || state === 'calibrated') {
+      btnHudTilt.textContent = 'TILT ON';
+      btnHudTilt.classList.add('active');
+    } else if (state === 'waiting') {
+      btnHudTilt.textContent = 'TILT ...';
+    } else if (state === 'no_sensor') {
+      btnHudTilt.textContent = 'NO GYRO';
+      btnHudTilt.classList.remove('active');
+    } else {
+      btnHudTilt.textContent = 'TILT OFF';
+      btnHudTilt.classList.remove('active');
+    }
+    if (message && state !== 'off') showToast(message, 2600);
+  }
+});
+
 const engine = new GameEngine(audio, handTracker, {
+  phoneTilt,
   onEvent(evt) {
     if (evt.type === 'start') {
       dayLabel.textContent = evt.level.dayBadge;
@@ -203,6 +237,16 @@ async function toggleCamera(forceOn = null) {
   }
 }
 
+async function toggleTilt(forceOn = null) {
+  const wantOn = forceOn === null ? !phoneTilt.active : forceOn;
+  if (wantOn) {
+    btnHudTilt.textContent = 'TILT ...';
+    return phoneTilt.start();
+  }
+  phoneTilt.stop();
+  return false;
+}
+
 function startGame() {
   screenStart.classList.add('hidden');
   screenResult.classList.add('hidden');
@@ -263,13 +307,28 @@ btnStartButtons.addEventListener('click', () => {
   startGame();
 });
 
+btnStartTilt.addEventListener('click', async () => {
+  audio.unlock();
+  await toggleTilt(true);
+  startGame();
+});
+
 btnStartCamera.addEventListener('click', async () => {
   audio.unlock();
   await toggleCamera(true);
   startGame();
 });
 
+btnHudTilt.addEventListener('click', () => {
+  audio.unlock();
+  toggleTilt();
+});
 btnHudCam.addEventListener('click', () => toggleCamera());
+if (btnDismissRotate) {
+  btnDismissRotate.addEventListener('click', () => {
+    rotatePrompt.classList.add('dismissed');
+  });
+}
 btnCamClose.addEventListener('click', () => toggleCamera(false));
 btnCamInvert.addEventListener('click', () => handTracker.toggleInvert());
 btnCamCalibrate.addEventListener('click', () => handTracker.calibrate());
@@ -386,6 +445,13 @@ btnDecline.addEventListener('pointerdown', (e) => {
 });
 
 window.addEventListener('resize', () => renderer.resize());
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    renderer.resize();
+    if (phoneTilt.active) phoneTilt.calibrate();
+  }, 180);
+});
+window.addEventListener('touchstart', () => audio.unlock(), { once: true, passive: true });
 
 // ---------- HUD Update Helper ----------
 function updateHud() {
@@ -409,10 +475,14 @@ function updateHud() {
 
   // Clear directional push hint when leaning hard!
   if (engine.balance < -0.34) {
-    pushHint.textContent = '← FALLING! HOLD D / HAND RIGHT →';
+    pushHint.textContent = phoneTilt.active
+      ? '← FALLING LEFT! ROTATE PHONE RIGHT →'
+      : '← FALLING! HOLD D / HAND RIGHT →';
     pushHint.classList.remove('hidden');
   } else if (engine.balance > 0.34) {
-    pushHint.textContent = '← HOLD A / HAND LEFT • FALLING! →';
+    pushHint.textContent = phoneTilt.active
+      ? '← ROTATE PHONE LEFT • FALLING RIGHT! →'
+      : '← HOLD A / HAND LEFT • FALLING! →';
     pushHint.classList.remove('hidden');
   } else {
     pushHint.classList.add('hidden');

@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#1b1033" />
     <title>FOCUS ROPE — Balance Your Day</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -49,6 +52,7 @@
           </div>
           <div id="timer-box" class="timer-box">30.0s</div>
           <div class="hud-controls">
+            <button id="btn-hud-tilt" class="chip-btn" title="Toggle Phone Tilt Balance (Landscape)">TILT OFF</button>
             <button id="btn-hud-cam" class="chip-btn" title="Toggle Hand/Finger Camera Mode">CAM OFF</button>
             <button id="btn-hud-mute" class="chip-btn" title="Toggle Sound & Voices">SFX ON</button>
             <button id="btn-hud-retry" class="chip-btn icon-only" title="Restart Level (R)">↻</button>
@@ -113,11 +117,28 @@
 
       <!-- Mini on-screen touch/click balance buttons + sprint for accessibility & quick play -->
       <div id="quick-buttons" class="hidden">
-        <button id="btn-left" class="pad-btn" aria-label="Lean Left (A)">← A</button>
-        <button id="btn-sprint" class="pad-btn sprint" aria-label="Hold to Sprint (W)">HOLD W RUN</button>
-        <button id="btn-breath" class="pad-btn breath" aria-label="Deep Breath (Space)">SPACE BREATH</button>
-        <button id="btn-decline" class="pad-btn decline" aria-label="Decline / Swat (E)">E DECLINE</button>
-        <button id="btn-right" class="pad-btn" aria-label="Lean Right (D)">D →</button>
+        <div class="pad-group pad-left">
+          <button id="btn-left" class="pad-btn" aria-label="Lean Left (A)">← A</button>
+          <button id="btn-sprint" class="pad-btn sprint" aria-label="Hold to Sprint (W)">HOLD W RUN</button>
+        </div>
+        <div class="pad-group pad-right">
+          <button id="btn-breath" class="pad-btn breath" aria-label="Deep Breath (Space)">BREATH</button>
+          <button id="btn-decline" class="pad-btn decline" aria-label="Decline / Swat (E)">DECLINE</button>
+          <button id="btn-right" class="pad-btn" aria-label="Lean Right (D)">D →</button>
+        </div>
+      </div>
+
+      <!-- Brief toast for Phone Tilt status -->
+      <div id="tilt-toast" class="tilt-toast hidden"></div>
+
+      <!-- Rotate to Landscape tip (only shown on narrow portrait phones) -->
+      <div id="rotate-prompt" class="rotate-prompt">
+        <div class="rotate-card">
+          <div class="rotate-icon">📱↻</div>
+          <strong>Rotate to Landscape!</strong>
+          <p>Turn your phone sideways to walk the tightrope—and tap <b>TILT ON</b> to steer by rotating your phone.</p>
+          <button id="btn-dismiss-rotate" class="secondary-btn">Continue Anyway</button>
+        </div>
       </div>
 
       <!-- Live webcam PiP box (hand & finger tracking skeleton + bamboo pole overlay) -->
@@ -180,8 +201,11 @@
             <button id="btn-start-buttons" class="primary-btn">
               PLAY (A / D / W)
             </button>
+            <button id="btn-start-tilt" class="tilt-btn">
+              PHONE TILT + PLAY
+            </button>
             <button id="btn-start-camera" class="camera-btn">
-              ENABLE HAND CAMERA + PLAY
+              HAND CAMERA + PLAY
             </button>
           </div>
 
